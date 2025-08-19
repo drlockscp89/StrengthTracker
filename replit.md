@@ -5,6 +5,8 @@ This is a full-stack strength training application built with React, TypeScript,
 # User Preferences
 
 Preferred communication style: Simple, everyday language.
+User Interface: Simple and easy for anyone to use.
+Exercise Focus: Strict adherence to the 8 specified strength training exercises.
 
 # System Architecture
 

@@ -124,12 +124,28 @@ export default function Home() {
           // No workout exists for today - show create workout
           <div className="bg-white rounded-xl shadow-sm p-6 mb-6">
             <div className="text-center py-8">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">
+              <div className="w-16 h-16 bg-primary-100 rounded-full mx-auto mb-4 flex items-center justify-center">
+                <span className="text-3xl">💪</span>
+              </div>
+              <h3 className="text-xl font-semibold text-gray-900 mb-2">
                 Start Today's Workout
               </h3>
-              <p className="text-gray-600 text-sm mb-6">
-                Ready to track your 5x5 strength training progress?
+              <p className="text-gray-600 text-sm mb-4">
+                Track all 8 exercises with 5 sets of 5 reps each
               </p>
+              <div className="bg-blue-50 rounded-lg p-4 mb-6 text-left">
+                <h4 className="font-medium text-blue-900 mb-2">Today's Exercises:</h4>
+                <div className="grid grid-cols-2 gap-1 text-sm text-blue-700">
+                  <div>• Barbell Squats</div>
+                  <div>• Barbell Deadlifts</div>
+                  <div>• Bent Over Barbell Rows</div>
+                  <div>• Barbell Overhead Press</div>
+                  <div>• Barbell Flat Bench Press</div>
+                  <div>• Weighted Pull-ups</div>
+                  <div>• Weighted Dips</div>
+                  <div>• Cable Pull Downs</div>
+                </div>
+              </div>
               
               <div className="flex flex-col md:flex-row items-center justify-center space-y-3 md:space-y-0 md:space-x-4 mb-6">
                 <div className="flex items-center space-x-2">
@@ -165,8 +181,8 @@ export default function Home() {
             <div className="bg-white rounded-xl shadow-sm p-6 mb-6">
               <div className="flex flex-col md:flex-row md:items-center justify-between space-y-4 md:space-y-0">
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900">Today's Workout</h3>
-                  <p className="text-gray-600 text-sm">Track your 5x5 strength training progress</p>
+                  <h3 className="text-lg font-semibold text-gray-900">Today's Workout Session</h3>
+                  <p className="text-gray-600 text-sm">Complete 5 sets of 5 reps for each exercise</p>
                 </div>
                 <div className="flex flex-col md:flex-row items-start md:items-center space-y-3 md:space-y-0 md:space-x-4">
                   <div className="flex items-center space-x-2">

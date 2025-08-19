@@ -124,7 +124,7 @@ export class MemStorage implements IStorage {
       lastWeight: insertExercise.lastWeight || null,
       completed: insertExercise.completed || false,
       notes: insertExercise.notes || null,
-      sets: insertExercise.sets || []
+      sets: Array.isArray(insertExercise.sets) ? insertExercise.sets as number[] : []
     };
     this.exercises.set(id, exercise);
     return exercise;
@@ -134,7 +134,11 @@ export class MemStorage implements IStorage {
     const exercise = this.exercises.get(id);
     if (!exercise) return undefined;
 
-    const updated: Exercise = { ...exercise, ...update };
+    const updated: Exercise = { 
+      ...exercise, 
+      ...update,
+      sets: Array.isArray(update.sets) ? update.sets as number[] : exercise.sets
+    };
     this.exercises.set(id, updated);
     return updated;
   }

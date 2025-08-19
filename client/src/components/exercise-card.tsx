@@ -130,70 +130,53 @@ export default function ExerciseCard({ exercise, workoutId }: ExerciseCardProps)
           <>
             {/* Weight Controls */}
             <div className="bg-gray-50 rounded-lg p-4 mb-6">
-              <div className="flex flex-col md:flex-row items-start md:items-center justify-between space-y-4 md:space-y-0">
-                <div>
-                  <label className="text-sm font-medium text-gray-700 mb-2 block">
-                    Working Weight
-                  </label>
-                  <div className="flex items-center space-x-3">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleWeightChange(weight - 5)}
-                      className="w-10 h-10 bg-red-100 text-red-600 border-red-200 hover:bg-red-200"
-                    >
-                      <Minus className="w-4 h-4" />
-                    </Button>
-                    <div className="bg-white border-2 border-primary-200 rounded-lg px-4 py-2">
-                      <span className="text-2xl font-bold text-gray-900">{weight}</span>
-                      <span className="text-gray-500 ml-1">lbs</span>
-                    </div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleWeightChange(weight + 5)}
-                      className="w-10 h-10 bg-green-100 text-green-600 border-green-200 hover:bg-green-200"
-                    >
-                      <Plus className="w-4 h-4" />
-                    </Button>
-                  </div>
-                </div>
-                <div className="flex space-x-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleWeightChange(weight - 5)}
-                    className="bg-gray-200 text-gray-700 hover:bg-gray-300"
-                  >
-                    -5 lbs
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleWeightChange(exercise.lastWeight || weight)}
-                    className="bg-primary-100 text-primary-700 hover:bg-primary-200"
-                  >
-                    Same as last
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleWeightChange(weight + 5)}
-                    className="bg-gray-200 text-gray-700 hover:bg-gray-300"
-                  >
-                    +5 lbs
-                  </Button>
+              <label className="text-sm font-medium text-gray-700 mb-3 block">
+                Working Weight
+              </label>
+              <div className="text-center mb-4">
+                <div className="bg-white border-2 border-primary-200 rounded-lg px-6 py-3 inline-block">
+                  <span className="text-3xl font-bold text-gray-900">{weight}</span>
+                  <span className="text-gray-500 ml-2 text-lg">lbs</span>
                 </div>
               </div>
-              {exercise.lastWeight && (
-                <div className="mt-3 text-sm text-gray-600">
-                  Last workout: {exercise.lastWeight} lbs •{" "}
-                  {weight > exercise.lastWeight ? (
-                    <span className="text-green-600">+{weight - exercise.lastWeight} lbs increase</span>
-                  ) : weight < exercise.lastWeight ? (
-                    <span className="text-red-600">-{exercise.lastWeight - weight} lbs decrease</span>
-                  ) : (
-                    <span className="text-blue-600">Same weight</span>
+              <div className="flex justify-center space-x-3 mb-4">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleWeightChange(weight - 5)}
+                  className="bg-red-50 text-red-600 border-red-200 hover:bg-red-100"
+                >
+                  -5 lbs
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleWeightChange(exercise.lastWeight || weight)}
+                  className="bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-100"
+                  disabled={!exercise.lastWeight}
+                >
+                  Same as last
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleWeightChange(weight + 5)}
+                  className="bg-green-50 text-green-600 border-green-200 hover:bg-green-100"
+                >
+                  +5 lbs
+                </Button>
+              </div>
+              {exercise.lastWeight && exercise.lastWeight > 0 && (
+                <div className="text-center text-sm text-gray-600">
+                  Last workout: <span className="font-medium">{exercise.lastWeight} lbs</span>
+                  {weight !== exercise.lastWeight && (
+                    <span className="ml-2">
+                      {weight > exercise.lastWeight ? (
+                        <span className="text-green-600">↗ +{weight - exercise.lastWeight} lbs</span>
+                      ) : (
+                        <span className="text-red-600">↘ -{exercise.lastWeight - weight} lbs</span>
+                      )}
+                    </span>
                   )}
                 </div>
               )}
@@ -202,51 +185,65 @@ export default function ExerciseCard({ exercise, workoutId }: ExerciseCardProps)
             {/* Sets Tracking */}
             <div className="mb-6">
               <label className="text-sm font-medium text-gray-700 mb-3 block">
-                Set Progress
+                Reps Per Set (Target: 5 reps each)
               </label>
-              <div className="grid grid-cols-5 gap-3">
+              <div className="grid grid-cols-5 gap-2">
                 {sets.map((reps, index) => (
                   <div key={index} className="text-center">
                     <div className="text-xs font-medium text-gray-600 mb-2">
                       Set {index + 1}
                     </div>
-                    <div className={`border-2 rounded-lg p-3 ${getRepColor(reps, index, exercise.completed || false)}`}>
-                      <Input
-                        type="number"
-                        min="0"
-                        max="5"
-                        value={reps}
-                        onChange={(e) => handleSetChange(index, parseInt(e.target.value) || 0)}
-                        className="w-12 text-center bg-transparent border-none font-bold text-lg p-0 h-auto focus:ring-0"
-                      />
-                      <div className="text-xs mt-1">reps</div>
+                    <div className={`border-2 rounded-lg p-4 transition-colors ${getRepColor(reps, index, exercise.completed || false)}`}>
+                      <div className="flex flex-col items-center space-y-2">
+                        <button
+                          onClick={() => handleSetChange(index, Math.min(reps + 1, 5))}
+                          className="w-6 h-6 bg-gray-200 hover:bg-gray-300 rounded text-xs font-bold"
+                          disabled={reps >= 5}
+                        >
+                          +
+                        </button>
+                        <span className="text-2xl font-bold">{reps}</span>
+                        <button
+                          onClick={() => handleSetChange(index, Math.max(reps - 1, 0))}
+                          className="w-6 h-6 bg-gray-200 hover:bg-gray-300 rounded text-xs font-bold"
+                          disabled={reps <= 0}
+                        >
+                          -
+                        </button>
+                      </div>
                     </div>
                   </div>
                 ))}
               </div>
-              <div className="mt-3 text-sm text-gray-600 text-center">
-                Total: <span className="font-semibold">{totalReps}/25 reps</span> •{" "}
-                {totalReps === 25 ? (
-                  <span className="text-green-600">Perfect!</span>
-                ) : totalReps >= 20 ? (
-                  <span className="text-yellow-600">Great effort!</span>
-                ) : totalReps >= 10 ? (
-                  <span className="text-blue-600">Keep going!</span>
-                ) : (
-                  <span className="text-gray-600">Just started</span>
-                )}
+              <div className="mt-4 text-center">
+                <div className="text-lg font-semibold text-gray-900">
+                  Total: {totalReps}/25 reps
+                </div>
+                <div className="text-sm text-gray-600 mt-1">
+                  {totalReps === 25 ? (
+                    <span className="text-green-600 font-medium">✓ Perfect workout!</span>
+                  ) : totalReps >= 20 ? (
+                    <span className="text-yellow-600 font-medium">Great effort!</span>
+                  ) : totalReps >= 10 ? (
+                    <span className="text-blue-600 font-medium">Keep going!</span>
+                  ) : totalReps > 0 ? (
+                    <span className="text-blue-600 font-medium">Good start!</span>
+                  ) : (
+                    <span className="text-gray-500">Ready to begin</span>
+                  )}
+                </div>
               </div>
             </div>
 
             {/* Notes */}
             <div>
               <label className="text-sm font-medium text-gray-700 mb-2 block">
-                Notes
+                Notes (Optional)
               </label>
               <Textarea
                 value={notes}
                 onChange={(e) => handleNotesChange(e.target.value)}
-                placeholder="Add notes about form, difficulty, etc."
+                placeholder="How did it feel? Any form notes or observations..."
                 rows={2}
                 className="resize-none"
               />
@@ -256,12 +253,16 @@ export default function ExerciseCard({ exercise, workoutId }: ExerciseCardProps)
 
         {getExerciseStatus() === "notStarted" && (
           <div className="text-center py-8 text-gray-400">
-            <Play className="w-16 h-16 mx-auto mb-2" />
-            <p className="text-sm">Click to start this exercise</p>
+            <Play className="w-16 h-16 mx-auto mb-4" />
+            <p className="text-lg font-medium text-gray-700 mb-2">Ready to start?</p>
+            <p className="text-sm text-gray-500 mb-4">Begin tracking your 5x5 sets</p>
             <Button
-              onClick={() => handleSetChange(0, 0)}
-              className="mt-4"
-              variant="outline"
+              onClick={() => {
+                setWeight(45); // Start with 45lbs (empty barbell)
+                handleSetChange(0, 0);
+              }}
+              className="mt-2 bg-primary-600 hover:bg-primary-700"
+              size="lg"
             >
               Start Exercise
             </Button>
