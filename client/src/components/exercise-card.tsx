@@ -12,9 +12,10 @@ import { Minus, Plus, Check, Play, Clock } from "lucide-react";
 interface ExerciseCardProps {
   exercise: Exercise & { exerciseType: ExerciseType };
   workoutId: string;
+  previousWorkout?: Exercise | null;
 }
 
-export default function ExerciseCard({ exercise, workoutId }: ExerciseCardProps) {
+export default function ExerciseCard({ exercise, workoutId, previousWorkout }: ExerciseCardProps) {
   const [weight, setWeight] = useState(exercise.weight || 0);
   const [sets, setSets] = useState<number[]>(exercise.sets || [0, 0, 0, 0, 0]);
   const [notes, setNotes] = useState(exercise.notes || "");
@@ -105,19 +106,19 @@ export default function ExerciseCard({ exercise, workoutId }: ExerciseCardProps)
   const colorClass = EXERCISE_COLORS[exercise.exerciseType.color as keyof typeof EXERCISE_COLORS] || "bg-gray-100 text-gray-600";
 
   return (
-    <div className="bg-white rounded-xl shadow-sm exercise-card hover:shadow-md transition-shadow">
-      <div className="p-6">
-        <div className="flex items-start justify-between mb-6">
+    <div className="bg-white rounded-lg shadow-sm border exercise-card hover:shadow-md transition-shadow">
+      <div className="p-4">
+        <div className="flex items-center justify-between mb-4">
           <div className="flex items-center space-x-3">
-            <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${colorClass}`}>
-              <span className="text-xl">🏋️</span>
+            <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${colorClass}`}>
+              <span className="text-lg">🏋️</span>
             </div>
             <div>
-              <h4 className="text-lg font-semibold text-gray-900">
+              <h4 className="text-base font-semibold text-gray-900">
                 {exercise.exerciseType.name}
               </h4>
-              <p className="text-sm text-gray-500">
-                {exercise.exerciseType.description} • 5 sets × 5 reps
+              <p className="text-xs text-gray-500">
+                5 sets × 5 reps
               </p>
             </div>
           </div>
@@ -126,10 +127,30 @@ export default function ExerciseCard({ exercise, workoutId }: ExerciseCardProps)
           </div>
         </div>
 
+        {/* Previous Workout Reference */}
+        {previousWorkout && (
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-blue-700 font-medium">Last workout:</span>
+              <div className="flex items-center space-x-4">
+                <span className="text-blue-900">
+                  <strong>{previousWorkout.weight || 0} lbs</strong>
+                </span>
+                <span className="text-blue-700">
+                  {previousWorkout.sets.reduce((sum, reps) => sum + reps, 0)}/25 reps
+                </span>
+                {previousWorkout.completed && (
+                  <span className="text-green-600 text-xs">✓ Completed</span>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
         {getExerciseStatus() !== "notStarted" && (
           <>
             {/* Weight Controls */}
-            <div className="bg-gray-50 rounded-lg p-4 mb-6">
+            <div className="bg-gray-50 rounded-lg p-4 mb-4">
               <label className="text-sm font-medium text-gray-700 mb-3 block">
                 Working Weight
               </label>
@@ -139,113 +160,89 @@ export default function ExerciseCard({ exercise, workoutId }: ExerciseCardProps)
                   <span className="text-gray-500 ml-2 text-lg">lbs</span>
                 </div>
               </div>
-              <div className="flex justify-center space-x-3 mb-4">
+              <div className="flex justify-center space-x-2 mb-3">
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => handleWeightChange(weight - 5)}
-                  className="bg-red-50 text-red-600 border-red-200 hover:bg-red-100"
+                  className="bg-red-50 text-red-600 border-red-200 hover:bg-red-100 text-xs px-2"
                 >
-                  -5 lbs
+                  -5
                 </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handleWeightChange(exercise.lastWeight || weight)}
-                  className="bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-100"
-                  disabled={!exercise.lastWeight}
-                >
-                  Same as last
-                </Button>
+                {previousWorkout && previousWorkout.weight && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleWeightChange(previousWorkout.weight || weight)}
+                    className="bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-100 text-xs px-2"
+                  >
+                    Same
+                  </Button>
+                )}
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => handleWeightChange(weight + 5)}
-                  className="bg-green-50 text-green-600 border-green-200 hover:bg-green-100"
+                  className="bg-green-50 text-green-600 border-green-200 hover:bg-green-100 text-xs px-2"
                 >
-                  +5 lbs
+                  +5
                 </Button>
               </div>
-              {exercise.lastWeight && exercise.lastWeight > 0 && (
-                <div className="text-center text-sm text-gray-600">
-                  Last workout: <span className="font-medium">{exercise.lastWeight} lbs</span>
-                  {weight !== exercise.lastWeight && (
-                    <span className="ml-2">
-                      {weight > exercise.lastWeight ? (
-                        <span className="text-green-600">↗ +{weight - exercise.lastWeight} lbs</span>
-                      ) : (
-                        <span className="text-red-600">↘ -{exercise.lastWeight - weight} lbs</span>
-                      )}
-                    </span>
+              {previousWorkout && previousWorkout.weight && previousWorkout.weight > 0 && weight !== previousWorkout.weight && (
+                <div className="text-center text-xs text-gray-600">
+                  {weight > previousWorkout.weight ? (
+                    <span className="text-green-600">↗ +{weight - previousWorkout.weight} lbs progression</span>
+                  ) : (
+                    <span className="text-red-600">↘ -{previousWorkout.weight - weight} lbs lighter</span>
                   )}
                 </div>
               )}
             </div>
 
             {/* Sets Tracking */}
-            <div className="mb-6">
-              <label className="text-sm font-medium text-gray-700 mb-3 block">
-                Reps Per Set (Target: 5 reps each)
+            <div className="mb-4">
+              <label className="text-sm font-medium text-gray-700 mb-2 block">
+                Sets & Reps
               </label>
-              <div className="grid grid-cols-5 gap-2">
+              <div className="flex items-center justify-between">
                 {sets.map((reps, index) => (
-                  <div key={index} className="text-center">
-                    <div className="text-xs font-medium text-gray-600 mb-2">
-                      Set {index + 1}
-                    </div>
-                    <div className={`border-2 rounded-lg p-4 transition-colors ${getRepColor(reps, index, exercise.completed || false)}`}>
-                      <div className="flex flex-col items-center space-y-2">
-                        <button
-                          onClick={() => handleSetChange(index, Math.min(reps + 1, 5))}
-                          className="w-6 h-6 bg-gray-200 hover:bg-gray-300 rounded text-xs font-bold"
-                          disabled={reps >= 5}
-                        >
-                          +
-                        </button>
-                        <span className="text-2xl font-bold">{reps}</span>
-                        <button
-                          onClick={() => handleSetChange(index, Math.max(reps - 1, 0))}
-                          className="w-6 h-6 bg-gray-200 hover:bg-gray-300 rounded text-xs font-bold"
-                          disabled={reps <= 0}
-                        >
-                          -
-                        </button>
+                  <div key={index} className="flex flex-col items-center">
+                    <div className="text-xs text-gray-500 mb-1">Set {index + 1}</div>
+                    <div className="flex items-center space-x-1">
+                      <button
+                        onClick={() => handleSetChange(index, Math.max(reps - 1, 0))}
+                        className="w-7 h-7 bg-gray-200 hover:bg-gray-300 rounded text-sm font-bold flex items-center justify-center"
+                        disabled={reps <= 0}
+                      >
+                        -
+                      </button>
+                      <div className={`w-10 h-10 rounded border-2 flex items-center justify-center font-bold ${getRepColor(reps, index, exercise.completed || false)}`}>
+                        {reps}
                       </div>
+                      <button
+                        onClick={() => handleSetChange(index, Math.min(reps + 1, 5))}
+                        className="w-7 h-7 bg-gray-200 hover:bg-gray-300 rounded text-sm font-bold flex items-center justify-center"
+                        disabled={reps >= 5}
+                      >
+                        +
+                      </button>
                     </div>
                   </div>
                 ))}
               </div>
-              <div className="mt-4 text-center">
-                <div className="text-lg font-semibold text-gray-900">
-                  Total: {totalReps}/25 reps
-                </div>
-                <div className="text-sm text-gray-600 mt-1">
-                  {totalReps === 25 ? (
-                    <span className="text-green-600 font-medium">✓ Perfect workout!</span>
-                  ) : totalReps >= 20 ? (
-                    <span className="text-yellow-600 font-medium">Great effort!</span>
-                  ) : totalReps >= 10 ? (
-                    <span className="text-blue-600 font-medium">Keep going!</span>
-                  ) : totalReps > 0 ? (
-                    <span className="text-blue-600 font-medium">Good start!</span>
-                  ) : (
-                    <span className="text-gray-500">Ready to begin</span>
-                  )}
-                </div>
+              <div className="mt-3 text-center text-sm">
+                <span className="font-medium text-gray-900">Total: {totalReps}/25 reps</span>
+                {totalReps === 25 && <span className="text-green-600 ml-2">✓ Complete!</span>}
               </div>
             </div>
 
             {/* Notes */}
             <div>
-              <label className="text-sm font-medium text-gray-700 mb-2 block">
-                Notes (Optional)
-              </label>
-              <Textarea
+              <Input
                 value={notes}
                 onChange={(e) => handleNotesChange(e.target.value)}
-                placeholder="How did it feel? Any form notes or observations..."
-                rows={2}
-                className="resize-none"
+                placeholder="Notes (optional)"
+                className="text-sm"
               />
             </div>
           </>

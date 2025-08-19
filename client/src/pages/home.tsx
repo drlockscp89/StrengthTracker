@@ -26,11 +26,35 @@ export default function Home() {
     retry: false,
   });
 
+  // Get all workouts for progression tracking
+  const { data: allWorkouts } = useQuery<WorkoutWithExercises[]>({
+    queryKey: ["/api/workouts"],
+  });
+
   // Get workout summary
   const { data: summary } = useQuery<Summary>({
     queryKey: ["/api/workouts", workout?.id, "summary"],
     enabled: !!workout?.id,
   });
+
+  // Function to get previous workout for an exercise
+  const getPreviousExercise = (exerciseTypeId: string) => {
+    if (!allWorkouts || allWorkouts.length <= 1) return null;
+    
+    // Sort workouts by date (most recent first) and exclude today's workout
+    const sortedWorkouts = allWorkouts
+      .filter(w => w.date !== currentDate)
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    
+    // Find the most recent workout that has this exercise
+    for (const prevWorkout of sortedWorkouts) {
+      const prevExercise = prevWorkout.exercises.find(ex => ex.exerciseTypeId === exerciseTypeId);
+      if (prevExercise && (prevExercise.weight > 0 || prevExercise.sets.some(s => s > 0))) {
+        return prevExercise;
+      }
+    }
+    return null;
+  };
 
   // Create workout mutation
   const createWorkoutMutation = useMutation({
@@ -123,31 +147,15 @@ export default function Home() {
         {!workout ? (
           // No workout exists for today - show create workout
           <div className="bg-white rounded-xl shadow-sm p-6 mb-6">
-            <div className="text-center py-8">
-              <div className="w-16 h-16 bg-primary-100 rounded-full mx-auto mb-4 flex items-center justify-center">
-                <span className="text-3xl">💪</span>
-              </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">
+            <div className="text-center py-6">
+              <h3 className="text-lg font-semibold text-gray-900 mb-3">
                 Start Today's Workout
               </h3>
               <p className="text-gray-600 text-sm mb-4">
-                Track all 8 exercises with 5 sets of 5 reps each
+                Ready to track your 5x5 strength training?
               </p>
-              <div className="bg-blue-50 rounded-lg p-4 mb-6 text-left">
-                <h4 className="font-medium text-blue-900 mb-2">Today's Exercises:</h4>
-                <div className="grid grid-cols-2 gap-1 text-sm text-blue-700">
-                  <div>• Barbell Squats</div>
-                  <div>• Barbell Deadlifts</div>
-                  <div>• Bent Over Barbell Rows</div>
-                  <div>• Barbell Overhead Press</div>
-                  <div>• Barbell Flat Bench Press</div>
-                  <div>• Weighted Pull-ups</div>
-                  <div>• Weighted Dips</div>
-                  <div>• Cable Pull Downs</div>
-                </div>
-              </div>
               
-              <div className="flex flex-col md:flex-row items-center justify-center space-y-3 md:space-y-0 md:space-x-4 mb-6">
+              <div className="flex flex-col md:flex-row items-center justify-center space-y-3 md:space-y-0 md:space-x-4 mb-4">
                 <div className="flex items-center space-x-2">
                   <Calendar className="text-gray-400 w-4 h-4" />
                   <span className="text-sm text-gray-600">{format(new Date(), "MMMM d, yyyy")}</span>
@@ -175,37 +183,38 @@ export default function Home() {
             </div>
           </div>
         ) : (
-          // Workout exists - show workout interface
+          // Workout exists - show exercise list
           <>
             {/* Session Info */}
-            <div className="bg-white rounded-xl shadow-sm p-6 mb-6">
-              <div className="flex flex-col md:flex-row md:items-center justify-between space-y-4 md:space-y-0">
+            <div className="bg-white rounded-xl shadow-sm p-4 mb-4">
+              <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900">Today's Workout Session</h3>
-                  <p className="text-gray-600 text-sm">Complete 5 sets of 5 reps for each exercise</p>
+                  <h3 className="text-lg font-semibold text-gray-900">Today's Exercises</h3>
+                  <p className="text-gray-600 text-sm">5 sets × 5 reps each</p>
                 </div>
-                <div className="flex flex-col md:flex-row items-start md:items-center space-y-3 md:space-y-0 md:space-x-4">
-                  <div className="flex items-center space-x-2">
-                    <Calendar className="text-gray-400 w-4 h-4" />
-                    <span className="text-sm text-gray-600">{workout.date}</span>
+                <div className="flex items-center space-x-3 text-sm text-gray-600">
+                  <div className="flex items-center space-x-1">
+                    <Calendar className="w-4 h-4" />
+                    <span>{workout.date}</span>
                   </div>
                   {workout.location && (
-                    <div className="flex items-center space-x-2">
-                      <MapPin className="text-gray-400 w-4 h-4" />
-                      <span className="text-sm text-gray-600">{workout.location}</span>
+                    <div className="flex items-center space-x-1">
+                      <MapPin className="w-4 h-4" />
+                      <span>{workout.location}</span>
                     </div>
                   )}
                 </div>
               </div>
             </div>
 
-            {/* Exercise Cards */}
-            <div className="space-y-6">
+            {/* Exercise List */}
+            <div className="space-y-3">
               {workout.exercises.map((exercise) => (
                 <ExerciseCard
                   key={exercise.id}
                   exercise={exercise}
                   workoutId={workout.id}
+                  previousWorkout={getPreviousExercise(exercise.exerciseTypeId)}
                 />
               ))}
             </div>
