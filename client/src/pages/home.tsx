@@ -14,15 +14,15 @@ import { Input } from "@/components/ui/input";
 import { Calendar, MapPin } from "lucide-react";
 
 export default function Home() {
-  const [currentDate] = useState(format(new Date(), "yyyy-MM-dd"));
+  const [selectedDate, setSelectedDate] = useState(format(new Date(), "yyyy-MM-dd"));
   const [location, setLocation] = useState("Downtown Fitness");
   
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  // Get or create today's workout
+  // Get or create selected day's workout
   const { data: workout, isLoading } = useQuery<WorkoutWithExercises>({
-    queryKey: ["/api/workouts/date", currentDate],
+    queryKey: ["/api/workouts/date", selectedDate],
     retry: false,
   });
 
@@ -41,15 +41,15 @@ export default function Home() {
   const getPreviousExercise = (exerciseTypeId: string) => {
     if (!allWorkouts || allWorkouts.length <= 1) return null;
     
-    // Sort workouts by date (most recent first) and exclude today's workout
+    // Sort workouts by date (most recent first) and exclude selected date's workout
     const sortedWorkouts = allWorkouts
-      .filter(w => w.date !== currentDate)
+      .filter(w => w.date !== selectedDate)
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
     
     // Find the most recent workout that has this exercise
     for (const prevWorkout of sortedWorkouts) {
       const prevExercise = prevWorkout.exercises.find(ex => ex.exerciseTypeId === exerciseTypeId);
-      if (prevExercise && (prevExercise.weight > 0 || prevExercise.sets.some(s => s > 0))) {
+      if (prevExercise && ((prevExercise.weight || 0) > 0 || prevExercise.sets.some(s => s > 0))) {
         return prevExercise;
       }
     }
@@ -60,13 +60,13 @@ export default function Home() {
   const createWorkoutMutation = useMutation({
     mutationFn: () =>
       apiRequest("POST", "/api/workouts", {
-        date: currentDate,
+        date: selectedDate,
         location: location,
         completed: false,
         duration: null,
       }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/workouts/date", currentDate] });
+      queryClient.invalidateQueries({ queryKey: ["/api/workouts/date", selectedDate] });
       toast({
         title: "Workout created",
         description: "Your workout session has been started.",
@@ -86,7 +86,7 @@ export default function Home() {
     mutationFn: (data: { completed: boolean; duration?: number }) =>
       apiRequest("PATCH", `/api/workouts/${workout?.id}`, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/workouts/date", currentDate] });
+      queryClient.invalidateQueries({ queryKey: ["/api/workouts/date", selectedDate] });
       toast({
         title: "Workout saved",
         description: "Your workout has been saved successfully.",
@@ -141,7 +141,10 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-slate-50 pb-20 md:pb-0">
       <WorkoutHeader onShowHistory={handleShowHistory} onShowSettings={handleShowSettings} />
-      <WeeklySchedule />
+      <WeeklySchedule 
+        selectedDate={selectedDate}
+        onDateSelect={setSelectedDate}
+      />
       
       <div className="max-w-4xl mx-auto px-4 pb-8">
         {!workout ? (
@@ -149,16 +152,16 @@ export default function Home() {
           <div className="bg-white rounded-xl shadow-sm p-6 mb-6">
             <div className="text-center py-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-3">
-                Start Today's Workout
+                Start Workout for {format(new Date(selectedDate), "EEEE")}
               </h3>
               <p className="text-gray-600 text-sm mb-4">
-                Ready to track your 5x5 strength training?
+                Select exercises to track for your 5x5 strength training
               </p>
               
               <div className="flex flex-col md:flex-row items-center justify-center space-y-3 md:space-y-0 md:space-x-4 mb-4">
                 <div className="flex items-center space-x-2">
                   <Calendar className="text-gray-400 w-4 h-4" />
-                  <span className="text-sm text-gray-600">{format(new Date(), "MMMM d, yyyy")}</span>
+                  <span className="text-sm text-gray-600">{format(new Date(selectedDate), "MMMM d, yyyy")}</span>
                 </div>
                 <div className="flex items-center space-x-2">
                   <MapPin className="text-gray-400 w-4 h-4" />
@@ -189,7 +192,7 @@ export default function Home() {
             <div className="bg-white rounded-xl shadow-sm p-4 mb-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900">Today's Exercises</h3>
+                  <h3 className="text-lg font-semibold text-gray-900">{format(new Date(selectedDate), "EEEE")}'s Exercises</h3>
                   <p className="text-gray-600 text-sm">5 sets × 5 reps each</p>
                 </div>
                 <div className="flex items-center space-x-3 text-sm text-gray-600">
