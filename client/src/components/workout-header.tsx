@@ -1,6 +1,7 @@
 import { format } from "date-fns";
-import { Dumbbell, ChartLine, Settings } from "lucide-react";
+import { Dumbbell, ChartLine, Settings, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import GoalsSettings from "./goals-settings";
 
 interface WorkoutHeaderProps {
   onShowHistory: () => void;
@@ -23,7 +24,18 @@ export default function WorkoutHeader({ onShowHistory, onShowSettings }: Workout
               </p>
             </div>
           </div>
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-2">
+            <GoalsSettings 
+              trigger={
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="p-2 text-gray-500 hover:text-gray-700 rounded-lg hover:bg-gray-100"
+                >
+                  <Target className="h-4 w-4" />
+                </Button>
+              }
+            />
             <Button
               variant="ghost"
               size="sm"

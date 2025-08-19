@@ -19,6 +19,7 @@ export const exerciseTypes = pgTable("exercise_types", {
   muscleGroup: text("muscle_group"),
   icon: text("icon"),
   color: text("color"),
+  goalWeight: integer("goal_weight"),
 });
 
 export const exercises = pgTable("exercises", {

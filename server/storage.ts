@@ -20,6 +20,7 @@ export interface IStorage {
   getExerciseType(id: string): Promise<ExerciseType | undefined>;
   getAllExerciseTypes(): Promise<ExerciseType[]>;
   createExerciseType(exerciseType: InsertExerciseType): Promise<ExerciseType>;
+  updateExerciseType(id: string, exerciseType: Partial<ExerciseType>): Promise<ExerciseType | undefined>;
   
   // Summary
   getWorkoutSummary(workoutId: string): Promise<WorkoutSummary>;
@@ -41,14 +42,14 @@ export class MemStorage implements IStorage {
 
   private initializeExerciseTypes() {
     const defaultExercises: ExerciseType[] = [
-      { id: "barbell-squats", name: "Barbell Squats", description: "Compound movement", muscleGroup: "Legs", icon: "weight-hanging", color: "primary" },
-      { id: "barbell-deadlifts", name: "Barbell Deadlifts", description: "Compound movement", muscleGroup: "Back", icon: "dumbbell", color: "red" },
-      { id: "bent-over-rows", name: "Bent Over Barbell Rows", description: "Back", muscleGroup: "Back", icon: "arrows-alt-h", color: "purple" },
-      { id: "overhead-press", name: "Barbell Overhead Press", description: "Shoulders", muscleGroup: "Shoulders", icon: "arrow-up", color: "orange" },
-      { id: "bench-press", name: "Barbell Flat Bench Press", description: "Chest", muscleGroup: "Chest", icon: "minus", color: "green" },
-      { id: "weighted-pullups", name: "Weighted Pull-ups", description: "Back/Arms", muscleGroup: "Back", icon: "arrows-alt-v", color: "blue" },
-      { id: "weighted-dips", name: "Weighted Dips", description: "Chest/Arms", muscleGroup: "Chest", icon: "arrow-down", color: "indigo" },
-      { id: "cable-pulldowns", name: "Cable Pull Downs", description: "Back", muscleGroup: "Back", icon: "grip-lines", color: "teal" }
+      { id: "barbell-squats", name: "Barbell Squats", description: "Compound movement", muscleGroup: "Legs", icon: "weight-hanging", color: "primary", goalWeight: null },
+      { id: "barbell-deadlifts", name: "Barbell Deadlifts", description: "Compound movement", muscleGroup: "Back", icon: "dumbbell", color: "red", goalWeight: null },
+      { id: "bent-over-rows", name: "Bent Over Barbell Rows", description: "Back", muscleGroup: "Back", icon: "arrows-alt-h", color: "purple", goalWeight: null },
+      { id: "overhead-press", name: "Barbell Overhead Press", description: "Shoulders", muscleGroup: "Shoulders", icon: "arrow-up", color: "orange", goalWeight: null },
+      { id: "bench-press", name: "Barbell Flat Bench Press", description: "Chest", muscleGroup: "Chest", icon: "minus", color: "green", goalWeight: null },
+      { id: "weighted-pullups", name: "Weighted Pull-ups", description: "Back/Arms", muscleGroup: "Back", icon: "arrows-alt-v", color: "blue", goalWeight: null },
+      { id: "weighted-dips", name: "Weighted Dips", description: "Chest/Arms", muscleGroup: "Chest", icon: "arrow-down", color: "indigo", goalWeight: null },
+      { id: "cable-pulldowns", name: "Cable Pull Downs", description: "Back", muscleGroup: "Back", icon: "grip-lines", color: "teal", goalWeight: null }
     ];
 
     defaultExercises.forEach(exercise => {
@@ -173,10 +174,20 @@ export class MemStorage implements IStorage {
       description: exerciseType.description || null,
       muscleGroup: exerciseType.muscleGroup || null,
       icon: exerciseType.icon || null,
-      color: exerciseType.color || null
+      color: exerciseType.color || null,
+      goalWeight: exerciseType.goalWeight ?? null
     };
     this.exerciseTypes.set(exerciseType.id, fullExerciseType);
     return fullExerciseType;
+  }
+
+  async updateExerciseType(id: string, update: Partial<ExerciseType>): Promise<ExerciseType | undefined> {
+    const exerciseType = this.exerciseTypes.get(id);
+    if (!exerciseType) return undefined;
+
+    const updated: ExerciseType = { ...exerciseType, ...update };
+    this.exerciseTypes.set(id, updated);
+    return updated;
   }
 
   async getWorkoutSummary(workoutId: string): Promise<WorkoutSummary> {

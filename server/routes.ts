@@ -123,6 +123,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch("/api/exercise-types/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updatedExerciseType = await storage.updateExerciseType(id, req.body);
+      if (!updatedExerciseType) {
+        return res.status(404).json({ message: "Exercise type not found" });
+      }
+      res.json(updatedExerciseType);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update exercise type" });
+    }
+  });
+
   // Workout Summary
   app.get("/api/workouts/:id/summary", async (req, res) => {
     try {

@@ -127,25 +127,53 @@ export default function ExerciseCard({ exercise, workoutId, previousWorkout }: E
           </div>
         </div>
 
-        {/* Previous Workout Reference */}
-        {previousWorkout && (
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-blue-700 font-medium">Last workout:</span>
-              <div className="flex items-center space-x-4">
-                <span className="text-blue-900">
-                  <strong>{previousWorkout.weight || 0} lbs</strong>
-                </span>
-                <span className="text-blue-700">
-                  {previousWorkout.sets.reduce((sum, reps) => sum + reps, 0)}/25 reps
-                </span>
-                {previousWorkout.completed && (
-                  <span className="text-green-600 text-xs">✓ Completed</span>
-                )}
+        {/* Previous Workout Reference & Goal Progress */}
+        <div className="space-y-2 mb-4">
+          {previousWorkout && (
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-blue-700 font-medium">Last workout:</span>
+                <div className="flex items-center space-x-4">
+                  <span className="text-blue-900">
+                    <strong>{previousWorkout.weight || 0} lbs</strong>
+                  </span>
+                  <span className="text-blue-700">
+                    {previousWorkout.sets.reduce((sum, reps) => sum + reps, 0)}/25 reps
+                  </span>
+                  {previousWorkout.completed && (
+                    <span className="text-green-600 text-xs">✓ Completed</span>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
-        )}
+          )}
+          
+          {/* Goal Progress */}
+          {exercise.exerciseType.goalWeight && exercise.exerciseType.goalWeight > 0 && (
+            <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-amber-700 font-medium">Goal progress:</span>
+                <div className="flex items-center space-x-2">
+                  {weight >= exercise.exerciseType.goalWeight ? (
+                    <span className="text-green-600 font-medium">🎯 Goal reached!</span>
+                  ) : (
+                    <>
+                      <span className="text-amber-900">
+                        <strong>{exercise.exerciseType.goalWeight - weight} lbs</strong> to reach <strong>{exercise.exerciseType.goalWeight} lbs</strong>
+                      </span>
+                      <div className="w-16 bg-gray-200 rounded-full h-2">
+                        <div 
+                          className="bg-amber-500 h-2 rounded-full transition-all"
+                          style={{width: `${Math.min((weight / exercise.exerciseType.goalWeight) * 100, 100)}%`}}
+                        ></div>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
 
         {getExerciseStatus() !== "notStarted" && (
           <>
